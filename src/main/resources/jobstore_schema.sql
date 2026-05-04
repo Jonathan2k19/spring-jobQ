@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS jobs(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    createdAt TEXT NOT NULL,
+    minSleep INTEGER NOT NULL,
+    maxSleep INTEGER NOT NULL,
+    sleptFor INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL,
+    cancelled INTEGER DEFAULT 0 -- boolean
+);
