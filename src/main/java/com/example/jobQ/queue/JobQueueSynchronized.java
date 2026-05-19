@@ -1,33 +1,33 @@
 package com.example.jobQ.queue;
 
 public class JobQueueSynchronized extends JobQueue {
-    public JobQueueSynchronized(int capacity) {
+    public JobQueueSynchronized(final int capacity) {
         super(capacity);
     }
 
     @Override
-    public synchronized void produce(int id) throws InterruptedException {
-        while (this.queue.size() >= this.capacity) {
+    public synchronized void produce(final int id) throws InterruptedException {
+        while (queue.size() >= capacity) {
             wait();
         }
-        this.queue.addLast(id);
+        queue.addLast(id);
         notifyAll();
     }
 
     @Override
     public synchronized int consume() throws InterruptedException {
-        while (this.queue.size() <= 0) {
+        while (queue.size() <= 0) {
             wait();
         }
 
-        final int jobId = this.queue.removeFirst();
+        final int jobId = queue.removeFirst();
         notifyAll();
 
         return jobId;
     }
 
     @Override
-    public synchronized void remove(int jobId) throws InterruptedException {
-        this.queue.remove(Integer.valueOf(jobId));
+    public synchronized void remove(final int jobId) throws InterruptedException {
+        queue.remove(Integer.valueOf(jobId));
     }
 }

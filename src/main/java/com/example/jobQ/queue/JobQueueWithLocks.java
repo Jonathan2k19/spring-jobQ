@@ -6,22 +6,22 @@ import java.util.concurrent.locks.ReentrantLock;
 
 
 public class JobQueueWithLocks extends JobQueue {
-    private Lock lock = new ReentrantLock();
-    private Condition notEmpty = lock.newCondition();
-    private Condition notFull = lock.newCondition();
+    private final Lock lock = new ReentrantLock();
+    private final Condition notEmpty = lock.newCondition();
+    private final Condition notFull = lock.newCondition();
 
-    public JobQueueWithLocks(int capacity) {
+    public JobQueueWithLocks(final int capacity) {
         super(capacity);
     }
 
     @Override
-    public void produce(int id) throws InterruptedException {
+    public void produce(final int id) throws InterruptedException {
         lock.lock();
         try {
-            while (this.queue.size() >= this.capacity) {
+            while (queue.size() >= capacity) {
                 notFull.await();
             }
-            this.queue.addLast(id);
+            queue.addLast(id);
             notEmpty.signalAll();
         } finally {
             lock.unlock();
@@ -32,17 +32,17 @@ public class JobQueueWithLocks extends JobQueue {
     public int consume() throws InterruptedException {
         lock.lock();
         try {
-            return this.queue.removeFirst();
+            return queue.removeFirst();
         } finally {
             lock.unlock();
         }
     }
 
     @Override
-    public void remove(int jobId) throws InterruptedException {
+    public void remove(final int jobId) throws InterruptedException {
         lock.lock();
         try {
-            this.queue.remove(Integer.valueOf(jobId));
+            queue.remove(Integer.valueOf(jobId));
         } finally {
             lock.unlock();
         }

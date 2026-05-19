@@ -1,27 +1,25 @@
 package com.example.jobQ.store;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
 import com.example.jobQ.job.Job;
 import com.example.jobQ.job.JobStatus;
 
 
 public abstract class JobStoreTests {
-    private IJobStore store;
+    private final IJobStore store;
 
-    public JobStoreTests(IJobStore store) {
+    public JobStoreTests(final IJobStore store) {
         this.store = store;
     }
 
     private void clearStore() {
-        for (int jobId : store.getAllJobIds()) {
+        for (final int jobId : store.findAll()) {
             store.remove(jobId);
         }
     }
@@ -33,9 +31,9 @@ public abstract class JobStoreTests {
 
     @Test
     void testAbortJob() {
-        Job job = new Job(0, 42);
+        final Job job = new Job(0, 42);
 
-        int jobId = store.store(job);
+        final int jobId = store.store(job);
         assertFalse(store.isCancelled(jobId));
 
         store.cancel(jobId);
@@ -44,13 +42,13 @@ public abstract class JobStoreTests {
 
     @Test
     void testCreateJob() {
-        assertEquals(0, store.getAllJobIds().size());
+        assertEquals(0, store.findAll().size());
 
         Job job = new Job(0, 42);
-        int jobId = store.store(job);
+        final int jobId = store.store(job);
 
         job = store.find(jobId);
-        assertEquals(1, store.getAllJobIds().size());
+        assertEquals(1, store.findAll().size());
         assertEquals(0, job.minSleep());
         assertEquals(42, job.maxSleep());
         assertEquals(0, job.sleptFor());
@@ -59,8 +57,8 @@ public abstract class JobStoreTests {
 
     @Test
     void testFindExistingJob() {
-        Job job = new Job(0, 42);
-        int jobId = store.store(job);
+        final Job job = new Job(0, 42);
+        final int jobId = store.store(job);
         assertNotNull(store.find(jobId));
     }
 
@@ -71,18 +69,18 @@ public abstract class JobStoreTests {
 
     @Test
     void testFindAllJobs() {
-        assertEquals(0, store.getAllJobIds().size());
-        
+        assertEquals(0, store.findAll().size());
+
         for (int i = 0; i < 3; i++) {
             store.store(new Job(0, 1));
         }
-        assertEquals(3, store.getAllJobIds().size());
+        assertEquals(3, store.findAll().size());
     }
 
     @Test
     void testUpdateExistingJob() {
         Job job = new Job(0, 42);
-        int jobId = store.store(job);
+        final int jobId = store.store(job);
 
         job.minSleep(1);
         job.maxSleep(43);
@@ -99,8 +97,8 @@ public abstract class JobStoreTests {
 
     @Test
     void testDeleteExistingJob() {
-        Job job = new Job(0, 42);
-        int jobId = store.store(job);
+        final Job job = new Job(0, 42);
+        final int jobId = store.store(job);
         assertNotNull(store.find(jobId));
 
         store.remove(jobId);
